@@ -1,0 +1,28 @@
+# Root .gitignore for the multi-tenant feature-flag monorepo
+# (backend + super-admin-frontend + admin-frontend + user-frontend)
+
+# Dependencies
+node_modules/
+
+# Production build output
+dist/
+dist-ssr/
+
+# Environment / secrets — never commit (each app has its own .env too)
+.env
+.env.example
+.env.local
+*.local
+
+# Logs
+*.log
+logs/
+
+# Test coverage
+coverage/
+
+# OS / editor cruft
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

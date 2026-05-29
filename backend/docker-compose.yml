@@ -1,0 +1,28 @@
+# Pinned project name so the container/volume are reused no matter which
+# directory `docker compose` is run from (keeps data after the move to backend/).
+name: feature_flag
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: feature_flag_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-flaguser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-flagpass}
+      POSTGRES_DB: ${POSTGRES_DB:-featureflags}
+    ports:
+      # host:container — backend connects via DATABASE_URL. Host port defaults to
+      # 5432; override POSTGRES_PORT in .env if 5432 is already taken on your machine.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # named volume so data persists across `docker compose down`
+      - feature_flag_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-flaguser} -d ${POSTGRES_DB:-featureflags}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  feature_flag_pgdata:
